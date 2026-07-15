@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+/* ── Design tokens: Min's Racquet Stringing brand (matches price poster) ── */
+:root {
+  --brand: #f04e23; /* poster orange */
+  --brand-dark: #d0421c;
+  --peach: #ffe8db; /* poster footer peach */
+  --peach-soft: #fff4ee;
+  --cream: #fdfbf9; /* app background */
+  --ink: #1c1613; /* primary text */
+  --ink-soft: #7a6f68; /* secondary text */
+  --line: #efe6e0; /* borders */
+  --paid: #1d8a4e;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-peach: var(--peach);
+  --color-peach-soft: var(--peach-soft);
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-paid: var(--paid);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --font-sans: var(--font-inter);
+  --radius-card: 1rem;
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
