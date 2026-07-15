@@ -89,11 +89,17 @@ export async function setReelRetiredAction(id: string, retired: boolean) {
   revalidatePath("/inventory");
 }
 
-export async function markJobPaidAction(id: string, clientId: string, method: string) {
+export async function updateJobPaymentAction(id: string, clientId: string, method: string | null) {
   await requireAdmin();
-  await dbx.setJobPaid(id, true, method);
+  await dbx.setJobPaid(id, method !== null, method);
   revalidatePath("/");
   revalidatePath(`/clients/${clientId}`);
+}
+
+export async function markAllPaidAction() {
+  await requireAdmin();
+  await dbx.setAllJobsPaid();
+  revalidatePath("/");
 }
 
 export async function deleteJobAction(id: string, clientId: string) {

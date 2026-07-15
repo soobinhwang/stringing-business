@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Card, EmptyState, Input, formatDate } from "@/components/ui";
+import { Badge, Card, EmptyState, Input, formatDate, money } from "@/components/ui";
 
 type Row = {
   id: string;
@@ -10,18 +10,16 @@ type Row = {
   phone: string | null;
   job_count: number;
   last_job: string | null;
+  unpaid_total: number;
 };
 
-export function ClientSearch({ clients }: { clients: Row[] }) {
+export function ClientSearch({ clients, children }: { clients: Row[]; children?: React.ReactNode }) {
   const [q, setQ] = useState("");
   const filtered = clients.filter((c) =>
     `${c.name} ${c.phone ?? ""}`.toLowerCase().includes(q.toLowerCase().trim())
   );
   return (
     <div className="space-y-3">
-      <p className="font-bold">
-        {clients.length} client{clients.length === 1 ? "" : "s"}
-      </p>
       <Input
         type="search"
         placeholder="Search clients…"
@@ -29,6 +27,7 @@ export function ClientSearch({ clients }: { clients: Row[] }) {
         onChange={(e) => setQ(e.target.value)}
         className="!rounded-full"
       />
+      {children}
       {filtered.length === 0 && (
         <EmptyState>{clients.length === 0 ? "No clients yet — add your first one." : "No match."}</EmptyState>
       )}
@@ -43,7 +42,7 @@ export function ClientSearch({ clients }: { clients: Row[] }) {
                   {c.last_job && ` · last ${formatDate(c.last_job)}`}
                 </p>
               </div>
-              {c.job_count === 0 && <Badge>new</Badge>}
+              {c.unpaid_total > 0 && <Badge tone="unpaid">{money(c.unpaid_total)} unpaid</Badge>}
             </Card>
           </Link>
         ))}

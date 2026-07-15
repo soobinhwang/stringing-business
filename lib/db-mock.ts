@@ -98,6 +98,7 @@ export async function listClients() {
         ...c,
         job_count: js.length,
         last_job: js.length ? js.map((j) => j.job_date).sort().at(-1)! : null,
+        unpaid_total: js.filter((j) => !j.paid).reduce((s, j) => s + Number(j.price), 0),
       };
     });
 }
@@ -205,6 +206,10 @@ export async function setReelRetired(id: string, retired: boolean) {
 
 export async function createJob(fields: Omit<Job, "id">) {
   jobs.push({ id: randomUUID(), ...fields });
+}
+
+export async function setAllJobsPaid() {
+  for (const j of jobs) if (!j.paid) j.paid = true;
 }
 
 export async function setJobPaid(id: string, paid: boolean, payment_method: string | null) {

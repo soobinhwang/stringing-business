@@ -23,7 +23,7 @@ export default async function NewJobPage({
 
   return (
     <>
-      <PageHeader title="New job" subtitle="Log a stringing in seconds" />
+      <PageHeader title="New job" />
       <Page>
         <JobForm
           clients={clients.map((c) => ({ id: c.id, name: c.name }))}

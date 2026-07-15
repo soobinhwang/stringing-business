@@ -25,17 +25,22 @@ function withDetails(rows: JobRow[]): JobWithDetails[] {
 
 const JOB_SELECT = "*, racquets(label), reels(string_name, gauge)";
 
-export async function listClients(): Promise<(Client & { job_count: number; last_job: string | null })[]> {
+export async function listClients(): Promise<
+  (Client & { job_count: number; last_job: string | null; unpaid_total: number })[]
+> {
   const { data, error } = await db()
     .from("clients")
-    .select("*, jobs(job_date)")
+    .select("*, jobs(job_date, price, paid)")
     .order("name");
   if (error) throw error;
-  return (data as (Client & { jobs: { job_date: string }[] })[]).map(({ jobs, ...c }) => ({
-    ...c,
-    job_count: jobs.length,
-    last_job: jobs.length ? jobs.map((j) => j.job_date).sort().at(-1)! : null,
-  }));
+  return (data as (Client & { jobs: { job_date: string; price: number; paid: boolean }[] })[]).map(
+    ({ jobs, ...c }) => ({
+      ...c,
+      job_count: jobs.length,
+      last_job: jobs.length ? jobs.map((j) => j.job_date).sort().at(-1)! : null,
+      unpaid_total: jobs.filter((j) => !j.paid).reduce((s, j) => s + Number(j.price), 0),
+    })
+  );
 }
 
 export async function getClient(id: string) {
@@ -191,6 +196,11 @@ export async function createJob(fields: {
 
 export async function setJobPaid(id: string, paid: boolean, payment_method: string | null) {
   const { error } = await db().from("jobs").update({ paid, payment_method }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function setAllJobsPaid() {
+  const { error } = await db().from("jobs").update({ paid: true }).eq("paid", false);
   if (error) throw error;
 }
 

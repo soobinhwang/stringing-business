@@ -20,5 +20,6 @@ export const {
   setReelRetired,
   createJob,
   setJobPaid,
+  setAllJobsPaid,
   deleteJob,
 } = impl;

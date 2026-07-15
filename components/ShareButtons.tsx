@@ -47,15 +47,13 @@ export function ShareButtons({ token, name, jobs }: { token: string; name: strin
 
   return (
     <>
-      <div className="flex gap-2">
-        <Button variant="secondary" className="flex-1" onClick={share}>
-          <ShareIcon />
-          {copied ? "Link copied ✓" : "Share with client"}
-        </Button>
-        <Button variant="secondary" className="flex-1" onClick={saveImage} disabled={saving}>
-          {saving ? "Saving…" : "Save image"}
-        </Button>
-      </div>
+      <Button variant="secondary" className="!px-2" onClick={share}>
+        <ShareIcon />
+        {copied ? "Copied ✓" : "Share"}
+      </Button>
+      <Button variant="secondary" className="!px-2" onClick={saveImage} disabled={saving}>
+        {saving ? "Saving…" : "Save image"}
+      </Button>
       {/* Rendered off-screen: source for the instant PNG download */}
       <div aria-hidden className="fixed -left-[9999px] top-0 w-96">
         <HistoryCardView ref={cardRef} name={name} jobs={jobs} />

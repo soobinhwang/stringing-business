@@ -1,15 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { deleteJobAction, markJobPaidAction } from "@/app/actions";
-import { Badge, Card, Select, formatDate, money } from "@/components/ui";
+import { useTransition } from "react";
+import { deleteJobAction, updateJobPaymentAction } from "@/app/actions";
+import { Card, formatDate, money } from "@/components/ui";
 import { PAYMENT_METHODS } from "@/lib/types";
 import type { JobWithDetails } from "@/lib/types";
 
 export function JobRow({ job }: { job: JobWithDetails }) {
   const [pending, start] = useTransition();
-  const [marking, setMarking] = useState(false);
-  const [method, setMethod] = useState<string>(PAYMENT_METHODS[0]);
 
   const tension = job.tension_cross
     ? `${job.tension_main}/${job.tension_cross} lbs`
@@ -44,40 +42,41 @@ export function JobRow({ job }: { job: JobWithDetails }) {
         </button>
       </div>
 
-      <div className="flex items-center gap-2 text-sm">
-        <p className="font-bold text-base">{money(Number(job.price))}</p>
-        <Badge tone={job.paid ? "paid" : "unpaid"}>
-          {job.paid ? job.payment_method ?? "Paid" : "Unpaid"}
-        </Badge>
-        <span className="flex-1" />
-        {!job.paid &&
-          (marking ? (
-            <span className="flex items-center gap-2">
-              <Select
-                value={method}
-                onChange={(e) => setMethod(e.target.value)}
-                className="!py-1.5 !px-3 !w-auto text-sm"
-              >
-                {PAYMENT_METHODS.map((m) => (
-                  <option key={m}>{m}</option>
-                ))}
-              </Select>
-              <button
-                className="font-semibold text-paid disabled:opacity-50"
-                disabled={pending}
-                onClick={() => start(() => markJobPaidAction(job.id, job.client_id, method))}
-              >
-                Confirm
-              </button>
-              <button className="text-ink-soft" onClick={() => setMarking(false)}>
-                Cancel
-              </button>
-            </span>
-          ) : (
-            <button className="font-semibold text-paid" onClick={() => setMarking(true)}>
-              Mark paid
-            </button>
-          ))}
+      <div className="flex items-center gap-2">
+        <p className="font-bold">{money(Number(job.price))}</p>
+        <span className="relative inline-flex items-center">
+          <select
+            value={job.paid ? job.payment_method ?? PAYMENT_METHODS[0] : ""}
+            disabled={pending}
+            onChange={(e) => {
+              const m = e.target.value;
+              start(() => updateJobPaymentAction(job.id, job.client_id, m || null));
+            }}
+            className={`appearance-none text-xs font-semibold rounded-full pl-2.5 pr-6 py-1 disabled:opacity-50 ${
+              job.paid ? "bg-paid/10 text-paid" : "bg-brand/10 text-brand-dark"
+            }`}
+          >
+            <option value="">Unpaid</option>
+            {PAYMENT_METHODS.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={`absolute right-2 pointer-events-none ${job.paid ? "text-paid" : "text-brand-dark"}`}
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </span>
       </div>
     </Card>
   );

@@ -9,6 +9,32 @@ import type { CatalogString, Racquet, ReelWithUsage } from "@/lib/types";
 
 const TENSIONS = Array.from({ length: 31 }, (_, i) => 35 + i);
 
+function SuggestionList({
+  items,
+  onPick,
+  children,
+}: {
+  items: { key: string; label: string }[];
+  onPick: (key: string, label: string) => void;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="absolute z-10 inset-x-0 top-full mt-1 bg-white border border-line rounded-xl overflow-hidden shadow-lg max-h-64 overflow-y-auto">
+      {items.map((item) => (
+        <button
+          key={item.key}
+          type="button"
+          className="block w-full text-left px-4 py-3 active:bg-peach-soft border-b border-line last:border-b-0"
+          onClick={() => onPick(item.key, item.label)}
+        >
+          {item.label}
+        </button>
+      ))}
+      {children}
+    </div>
+  );
+}
+
 export type LastJob = {
   racquet_id: string | null;
   reel_id: string | null;
@@ -52,6 +78,16 @@ export function JobForm({ clients, racquets, reels, catalog, lastJobs, presetCli
     () => racquets.filter((r) => r.client_id === clientId),
     [racquets, clientId]
   );
+
+  const [racquetListOpen, setRacquetListOpen] = useState(false);
+  const racquetSuggestions = useMemo(() => {
+    const all = [...new Set([...clientRacquets.map((r) => r.label), ...RACQUET_CATALOG])];
+    const q = racquetLabel.toLowerCase().trim();
+    const filtered = q ? all.filter((l) => l.toLowerCase().includes(q)) : all;
+    // hide the list when the typed value is already an exact pick
+    if (filtered.length === 1 && filtered[0].toLowerCase() === q) return [];
+    return filtered.slice(0, 30);
+  }, [clientRacquets, racquetLabel]);
 
   function reelPrice(reel: ReelWithUsage | undefined): string {
     if (!reel) return "";
@@ -98,24 +134,20 @@ export function JobForm({ clients, racquets, reels, catalog, lastJobs, presetCli
             <input type="hidden" name="client_id" value={clientId} />
             <input type="hidden" name="new_client" value={newClient ? query.trim() : ""} />
             {listOpen && !newClient && (
-              <div className="absolute z-10 inset-x-0 top-full mt-1 bg-white border border-line rounded-xl overflow-hidden shadow-lg max-h-64 overflow-y-auto">
-                {(clientId
-                  ? clients
-                  : clients.filter((c) => c.name.toLowerCase().includes(query.toLowerCase().trim()))
-                ).map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className="block w-full text-left px-4 py-3 active:bg-peach-soft border-b border-line last:border-b-0"
-                    onClick={() => {
-                      onClientChange(c.id);
-                      setQuery(c.name);
-                      setListOpen(false);
-                    }}
-                  >
-                    {c.name}
-                  </button>
-                ))}
+              <SuggestionList
+                items={
+                  clientId
+                    ? clients.map((c) => ({ key: c.id, label: c.name }))
+                    : clients
+                        .filter((c) => c.name.toLowerCase().includes(query.toLowerCase().trim()))
+                        .map((c) => ({ key: c.id, label: c.name }))
+                }
+                onPick={(key, label) => {
+                  onClientChange(key);
+                  setQuery(label);
+                  setListOpen(false);
+                }}
+              >
                 {query.trim() && !clientId && !clients.some((c) => c.name.toLowerCase() === query.toLowerCase().trim()) && (
                   <button
                     type="button"
@@ -128,7 +160,7 @@ export function JobForm({ clients, racquets, reels, catalog, lastJobs, presetCli
                     + Add “{query.trim()}” as new client
                   </button>
                 )}
-              </div>
+              </SuggestionList>
             )}
             {newClient && (
               <p className="text-sm text-paid font-semibold mt-1.5">
@@ -139,19 +171,29 @@ export function JobForm({ clients, racquets, reels, catalog, lastJobs, presetCli
         </Field>
 
         <Field label="Racquet">
-          <Input
-            name="racquet_label"
-            value={racquetLabel}
-            onChange={(e) => setRacquetLabel(e.target.value)}
-            placeholder="e.g., Yonex EZONE 98"
-            autoComplete="off"
-            list="racquet-suggestions"
-          />
-          <datalist id="racquet-suggestions">
-            {[...new Set([...clientRacquets.map((r) => r.label), ...RACQUET_CATALOG])].map((label) => (
-              <option key={label} value={label} />
-            ))}
-          </datalist>
+          <div className="relative">
+            <Input
+              name="racquet_label"
+              value={racquetLabel}
+              onChange={(e) => {
+                setRacquetLabel(e.target.value);
+                setRacquetListOpen(true);
+              }}
+              onFocus={() => setRacquetListOpen(true)}
+              onBlur={() => setTimeout(() => setRacquetListOpen(false), 150)}
+              placeholder="e.g., Yonex EZONE 98"
+              autoComplete="off"
+            />
+            {racquetListOpen && racquetSuggestions.length > 0 && (
+              <SuggestionList
+                items={racquetSuggestions.map((label) => ({ key: label, label }))}
+                onPick={(_key, label) => {
+                  setRacquetLabel(label);
+                  setRacquetListOpen(false);
+                }}
+              />
+            )}
+          </div>
         </Field>
 
         <Field label="String">
